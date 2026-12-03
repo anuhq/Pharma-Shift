@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useAuth } from '../../auth/useAuth';
+import { getSriLankaToday } from '../../utils/sriLankaDate';
 
 import {
   getLeaveRequests,
@@ -170,7 +171,9 @@ function LeaveRequests({ headerActionContainer }) {
     Number(selectedRequest?.employee_id) ===
       Number(user?.employeeId);
 
-  // Manager reviews or corrects another employee's leave decision.
+  // Manager reviews Pending requests or corrects ongoing and future leave.
+  const today = getSriLankaToday();
+
   const canReviewSelected =
     user?.roleName === 'Owner/Manager' &&
     Boolean(selectedRequest) &&
@@ -178,7 +181,11 @@ function LeaveRequests({ headerActionContainer }) {
       selectedRequest?.status
     ) &&
     Number(selectedRequest.employee_id) !==
-      Number(user?.employeeId);
+      Number(user?.employeeId) &&
+    (
+      selectedRequest.status === 'Pending' ||
+      selectedRequest.end_date >= today
+    );
 
   function updateFilter(event) {
     if (reviewingRef.current) return;
