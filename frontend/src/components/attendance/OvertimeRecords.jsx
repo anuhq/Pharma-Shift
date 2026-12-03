@@ -541,13 +541,13 @@ function OvertimeRecords({ headerActionContainer }) {
                     Employee overtime records
                   </caption>
 
-                  <thead className="table-light">
+                  <thead className="table-light text-nowrap">
                     <tr>
                       <th scope="col">Record ID</th>
                       <th scope="col">Employee</th>
-                      <th scope="col">Date</th>
+                      <th scope="col" className="text-center">Date</th>
                       <th scope="col">Hours</th>
-                      <th scope="col">Status</th>
+                      <th scope="col" className="text-center">Status</th>
                       <th scope="col">Actions</th>
                     </tr>
                   </thead>
@@ -577,7 +577,7 @@ function OvertimeRecords({ headerActionContainer }) {
                           </span>
                         </td>
 
-                        <td className="text-nowrap">
+                        <td className="text-nowrap text-center">
                           {record.overtime_date}
                         </td>
 
@@ -587,7 +587,7 @@ function OvertimeRecords({ headerActionContainer }) {
                           ).toFixed(2)}
                         </td>
 
-                        <td>
+                        <td className="text-center">
                           <span
                             className={`badge ${
                               statusClasses[record.status] ||

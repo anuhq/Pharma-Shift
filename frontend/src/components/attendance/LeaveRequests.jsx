@@ -683,14 +683,14 @@ function LeaveRequests({ headerActionContainer }) {
 
             <div className="table-responsive">
               <table className="table table-hover align-middle small">
-                <thead className="table-light">
+                <thead className="table-light text-nowrap">
                   <tr>
                     <th>Request ID</th>
                     <th>Employee</th>
                     <th>Leave type</th>
-                    <th>Start date</th>
-                    <th>End date</th>
-                    <th>Status</th>
+                    <th className="text-center">Start date</th>
+                    <th className="text-center">End date</th>
+                    <th className="text-center">Status</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -713,10 +713,10 @@ function LeaveRequests({ headerActionContainer }) {
                       </td>
 
                       <td>{request.leave_type}</td>
-                      <td>{request.start_date}</td>
-                      <td>{request.end_date}</td>
+                      <td className="text-center">{request.start_date}</td>
+                      <td className="text-center">{request.end_date}</td>
 
-                      <td>
+                      <td className="text-center">
                         <span
                           className={`badge ${
                             statusClasses[request.status] ||

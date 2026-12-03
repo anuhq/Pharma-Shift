@@ -1032,7 +1032,7 @@ function Reports() {
 
           <div className="table-responsive mb-4">
             <table className="table table-hover align-middle small">
-              <thead className="table-light">
+              <thead className="table-light text-nowrap">
                 <tr>
                   <th scope="col">
                     Record ID
@@ -1042,6 +1042,17 @@ function Reports() {
                     <th
                       scope="col"
                       key={column.key}
+                      className={`${[
+                        'employee_id',
+                        'attendance_date',
+                        'check_in_time',
+                        'check_out_time',
+                        'start_date',
+                        'end_date',
+                        'reviewed_at',
+                        'overtime_date',
+                        'status'
+                      ].includes(column.key) ? 'text-center' : ''}`}
                     >
                       {column.label}
                     </th>
@@ -1065,7 +1076,17 @@ function Reports() {
                     </td>
 
                     {columns.map((column) => (
-                      <td key={column.key}>
+                      <td key={column.key} className={`${[
+                        'employee_id',
+                        'attendance_date',
+                        'check_in_time',
+                        'check_out_time',
+                        'start_date',
+                        'end_date',
+                        'reviewed_at',
+                        'overtime_date',
+                        'status'
+                      ].includes(column.key) ? 'text-center' : ''}`}>
                         {column.key === 'status' ? (
                           <span
                             className={`badge ${
@@ -1109,7 +1130,7 @@ function Reports() {
 
                 <div className="table-responsive">
                   <table className="table table-sm table-bordered">
-                    <thead className="table-light">
+                    <thead className="table-light text-nowrap">
                       <tr>
                         <th scope="col">
                           Leave type
@@ -1148,12 +1169,12 @@ function Reports() {
 
                 <div className="table-responsive">
                   <table className="table table-sm table-bordered">
-                    <thead className="table-light">
+                    <thead className="table-light text-nowrap">
                       <tr>
                         <th scope="col">
                           Employee
                         </th>
-                        <th scope="col">
+                        <th scope="col" className="text-center">
                           Employee ID
                         </th>
                         <th scope="col">
@@ -1169,7 +1190,7 @@ function Reports() {
                             <td>
                               {item.fullName}
                             </td>
-                            <td>
+                            <td className="text-center">
                               {item.employeeId}
                             </td>
                             <td>

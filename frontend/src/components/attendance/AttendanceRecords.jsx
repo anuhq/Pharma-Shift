@@ -633,14 +633,14 @@ function AttendanceRecords({ headerActionContainer }) {
                 Attendance records and roster comparisons
               </caption>
 
-              <thead className="table-light">
+              <thead className="table-light text-nowrap">
                 <tr>
                   <th scope="col">Employee</th>
-                  <th scope="col">Employee ID</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Check-in</th>
-                  <th scope="col">Check-out</th>
-                  <th scope="col">Status</th>
+                  <th scope="col" className="text-center">Employee ID</th>
+                  <th scope="col" className="text-center">Date</th>
+                  <th scope="col" className="text-center">Check-in</th>
+                  <th scope="col" className="text-center">Check-out</th>
+                  <th scope="col" className="text-center">Status</th>
                   <th scope="col">Assigned shift</th>
                   <th scope="col">Arrival review</th>
                   <th scope="col">Departure review</th>
@@ -674,23 +674,23 @@ function AttendanceRecords({ headerActionContainer }) {
                         )}
                       </td>
 
-                      <td>{record.employee_id}</td>
+                      <td className="text-center">{record.employee_id}</td>
 
-                      <td className="text-nowrap">
+                      <td className="text-nowrap text-center">
                         {record.attendance_date}
                       </td>
 
-                      <td>
+                      <td className="text-center">
                         {shortTime(record.check_in_time) ||
                           'Not recorded'}
                       </td>
 
-                      <td>
+                      <td className="text-center">
                         {shortTime(record.check_out_time) ||
                           'Not checked out'}
                       </td>
 
-                      <td>
+                      <td className="text-center">
                         <span
                           className={`badge ${
                             statusClasses[record.status] ??
