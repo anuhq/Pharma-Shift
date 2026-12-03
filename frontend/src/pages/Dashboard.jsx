@@ -104,12 +104,12 @@ function ModuleIcon({ type }) {
   );
 }
 
-function ArrowIcon({ diagonal = false }) {
+function ArrowIcon() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -118,17 +118,8 @@ function ArrowIcon({ diagonal = false }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {diagonal ? (
-        <>
-          <path d="M7 17 17 7" />
-          <path d="M7 7h10v10" />
-        </>
-      ) : (
-        <>
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </>
-      )}
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
     </svg>
   );
 }
@@ -145,8 +136,7 @@ function Dashboard() {
         <h2 className="mb-1">Dashboard</h2>
 
         <p className="mb-0">
-          Welcome, {employeeName}! Select a module to continue
-          your work at Digana Pharmacy.
+          Welcome, {employeeName}!
         </p>
       </div>
 
@@ -166,17 +156,11 @@ function Dashboard() {
                 '--module-link-color': module.linkColor,
               }}
             >
-              <div className="dashboard-module-top">
+              <div className="dashboard-module-content">
                 <div className="dashboard-module-icon">
                   <ModuleIcon type={module.icon} />
                 </div>
 
-                <span className="dashboard-module-corner-arrow">
-                  <ArrowIcon diagonal />
-                </span>
-              </div>
-
-              <div className="dashboard-module-content">
                 <h3 className="dashboard-module-title">
                   {module.title}
                 </h3>
