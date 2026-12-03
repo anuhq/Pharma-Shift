@@ -11,7 +11,7 @@ const {
   createLeaveRequest,
   updatePendingLeaveRequest,
   deletePendingLeaveRequest,
-  reviewPendingLeaveRequest,
+  reviewLeaveRequestDecision,
 } = require('../models/leaveModel');
 
 const { getSriLankaToday } = require('../utils/sriLankaDate');
@@ -95,10 +95,11 @@ router.post(
       }
 
       if (startDate < getSriLankaToday()) {
-       return res.status(400).json({
-         message: 'Leave start date cannot be in the past.',
-         });
+        return res.status(400).json({
+          message: 'Leave start date cannot be in the past.',
+        });
       }
+
       if (endDate < startDate) {
         return res.status(400).json({
           message: 'End date cannot be before start date.',
@@ -213,7 +214,7 @@ router.patch(
   }
 );
 
-// REVIEW - Manager approves or rejects a Pending request.
+// REVIEW - Manager reviews or corrects a leave decision.
 router.patch(
   '/:leaveId/review',
   requireAuth,
@@ -224,6 +225,11 @@ router.patch(
       const decision = req.body?.decision;
       const rawNote = req.body?.review_note;
 
+      const expectedStatus =
+        req.body?.expected_status === undefined
+          ? 'Pending'
+          : req.body.expected_status;
+
       if (!Number.isSafeInteger(leaveId) || leaveId < 1) {
         return res.status(400).json({
           message: 'Invalid leave request ID.',
@@ -233,6 +239,24 @@ router.patch(
       if (!['Approved', 'Rejected'].includes(decision)) {
         return res.status(400).json({
           message: 'Select Approve or Reject.',
+        });
+      }
+
+      if (
+        !['Pending', 'Approved', 'Rejected'].includes(
+          expectedStatus
+        )
+      ) {
+        return res.status(400).json({
+          message: 'Invalid leave request status.',
+        });
+      }
+
+      const isCorrection = expectedStatus !== 'Pending';
+
+      if (decision === expectedStatus) {
+        return res.status(400).json({
+          message: 'Select a different decision.',
         });
       }
 
@@ -256,11 +280,18 @@ router.patch(
         });
       }
 
-      const result = await reviewPendingLeaveRequest(
+      if (isCorrection && !reviewNote) {
+        return res.status(400).json({
+          message: 'Enter a reason for changing the decision.',
+        });
+      }
+
+      const result = await reviewLeaveRequestDecision(
         leaveId,
         req.currentUser.employee_id,
         decision,
-        reviewNote || null
+        reviewNote || null,
+        expectedStatus
       );
 
       if (result.outcome === 'not_found') {
@@ -277,19 +308,22 @@ router.patch(
 
       if (result.outcome === 'roster_conflict') {
         return res.status(409).json({
-          message:'This employee has a Scheduled shift during the requested leave period. Resolve the roster conflict before approving leave.',
+          message:
+            'This employee has a Scheduled shift during the requested leave period. Resolve the roster conflict before approving leave.',
         });
       }
 
-      if (result.outcome === 'not_pending') {
+      if (result.outcome === 'status_changed') {
         return res.status(409).json({
-          message: 'Only Pending leave requests can be reviewed.',
+          message:
+            'The leave request status has changed. Refresh and try again.',
         });
       }
 
       return res.status(200).json({
-        message:
-          decision === 'Approved'
+        message: isCorrection
+          ? 'Leave decision updated successfully.'
+          : decision === 'Approved'
             ? 'Leave request approved successfully.'
             : 'Leave request rejected successfully.',
         request: result.request,

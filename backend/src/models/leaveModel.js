@@ -155,12 +155,13 @@ async function deletePendingLeaveRequest(
   };
 }
 
-// REVIEW - Manager approves or rejects a Pending request.
-async function reviewPendingLeaveRequest(
+// REVIEW - Manager reviews or corrects a leave decision.
+async function reviewLeaveRequestDecision(
   leaveRequestId,
   managerEmployeeId,
   decision,
-  reviewNote
+  reviewNote,
+  expectedStatus = 'Pending'
 ) {
   // Identify the employee before acquiring the shared lock.
   const [requests] = await pool.execute(
@@ -233,12 +234,17 @@ async function reviewPendingLeaveRequest(
       };
     }
 
-    // Only Pending requests can be reviewed.
-    if (existing[0].status !== 'Pending') {
+    // Verify the current status before changing the decision.
+    if (
+      !['Pending', 'Approved', 'Rejected'].includes(
+        existing[0].status
+      ) ||
+      existing[0].status !== expectedStatus
+    ) {
       await connection.rollback();
 
       return {
-        outcome: 'not_pending',
+        outcome: 'status_changed',
       };
     }
 
@@ -250,8 +256,8 @@ async function reviewPendingLeaveRequest(
          WHERE employee_id = ?
            AND status = 'Scheduled'
            AND shift_date BETWEEN ? AND ?
-            LIMIT 1
-            FOR UPDATE`,
+         LIMIT 1
+         FOR UPDATE`,
         [
           employeeId,
           existing[0].start_date,
@@ -276,13 +282,14 @@ async function reviewPendingLeaveRequest(
            reviewed_at = NOW(),
            review_note = ?
        WHERE leave_request_id = ?
-         AND status = 'Pending'
+         AND status = ?
          AND employee_id <> ?`,
       [
         decision,
         managerEmployeeId,
         reviewNote,
         leaveRequestId,
+        expectedStatus,
         managerEmployeeId,
       ]
     );
@@ -291,7 +298,7 @@ async function reviewPendingLeaveRequest(
       await connection.rollback();
 
       return {
-        outcome: 'not_pending',
+        outcome: 'status_changed',
       };
     }
 
@@ -322,5 +329,5 @@ module.exports = {
   createLeaveRequest,
   updatePendingLeaveRequest,
   deletePendingLeaveRequest,
-  reviewPendingLeaveRequest,
+  reviewLeaveRequestDecision,
 };

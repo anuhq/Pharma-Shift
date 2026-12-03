@@ -11,6 +11,8 @@ function LeaveReviewForm({
   const [reviewNote, setReviewNote] = useState('');
   const [error, setError] = useState('');
 
+  const isCorrection = ['Approved', 'Rejected'].includes(request.status);
+
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -21,20 +23,30 @@ function LeaveReviewForm({
       return;
     }
 
+    if (decision === request.status) {
+      setError('Select a different decision.');
+      return;
+    }
+
     const note = reviewNote.trim();
+
+    if (isCorrection && !note) {
+      setError('Enter a reason for changing the decision.');
+      return;
+    }
 
     if (note.length > 255) {
       setError('Review note must be 255 characters or fewer.');
       return;
     }
 
-    const action =
-      decision === 'Approved' ? 'approve' : 'reject';
+    const action = decision === 'Approved' ? 'approve' : 'reject';
+    const label = `LR-${String(request.leave_request_id).padStart(4, '0')}`;
 
     const confirmed = window.confirm(
-      `Are you sure you want to ${action} leave request LR-${String(
-        request.leave_request_id
-      ).padStart(4, '0')}?`
+      isCorrection
+        ? `Are you sure you want to change ${label} from ${request.status} to ${decision}?`
+        : `Are you sure you want to ${action} leave request ${label}?`
     );
 
     if (!confirmed) return;
@@ -53,7 +65,7 @@ function LeaveReviewForm({
       aria-labelledby="leave-review-title"
     >
       <h4 id="leave-review-title" className="h5 mb-3">
-        Review leave request
+        {isCorrection ? 'Edit leave decision' : 'Review leave request'}
       </h4>
 
       <div className="mb-3">
@@ -97,8 +109,14 @@ function LeaveReviewForm({
             required
           >
             <option value="">Select a decision</option>
-            <option value="Approved">Approve</option>
-            <option value="Rejected">Reject</option>
+
+            {request.status !== 'Approved' && (
+              <option value="Approved">Approve</option>
+            )}
+
+            {request.status !== 'Rejected' && (
+              <option value="Rejected">Reject</option>
+            )}
           </select>
         </div>
 
@@ -107,7 +125,9 @@ function LeaveReviewForm({
             htmlFor="leave-review-note"
             className="form-label"
           >
-            Review note (optional)
+            {isCorrection
+              ? 'Reason for correction'
+              : 'Review note (optional)'}
           </label>
 
           <textarea
@@ -121,7 +141,12 @@ function LeaveReviewForm({
               setError('');
             }}
             disabled={submitting}
-            placeholder="Add a note about your decision"
+            required={isCorrection}
+            placeholder={
+              isCorrection
+                ? 'Enter reason'
+                : 'Add a note about your decision'
+            }
           />
 
           <div className="form-text">
@@ -141,7 +166,11 @@ function LeaveReviewForm({
             className="btn btn-primary"
             disabled={submitting}
           >
-            {submitting ? 'Saving...' : 'Submit decision'}
+            {submitting
+              ? 'Saving...'
+              : isCorrection
+                ? 'Save Decision'
+                : 'Submit decision'}
           </button>
 
           <button
