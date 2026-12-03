@@ -306,6 +306,13 @@ router.patch(
         });
       }
 
+      if (result.outcome === 'past_leave') {
+        return res.status(409).json({
+          message:
+            'Decisions cannot be changed after the leave period has ended.',
+        });
+      }
+
       if (result.outcome === 'roster_conflict') {
         return res.status(409).json({
           message:
@@ -352,7 +359,7 @@ router.delete(
 
       const leaveId = Number(rawLeaveId);
 
-      if (!Number.isSafeInteger(leaveId)) {
+      if (!Number.isSafeInteger(leaveId) || leaveId < 1) {
         return res.status(400).json({
           message: 'Invalid leave request ID.',
         });

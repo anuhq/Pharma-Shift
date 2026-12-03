@@ -1,5 +1,6 @@
 
 const pool = require('../config/db');
+const { getSriLankaToday } = require('../utils/sriLankaDate');
 
 const LEAVE_SELECT = `
   SELECT
@@ -245,6 +246,20 @@ async function reviewLeaveRequestDecision(
 
       return {
         outcome: 'status_changed',
+      };
+    }
+
+    // Completed leave periods cannot have their decisions corrected.
+    const isCorrection = existing[0].status !== 'Pending';
+
+    if (
+      isCorrection &&
+      existing[0].end_date < getSriLankaToday()
+    ) {
+      await connection.rollback();
+
+      return {
+        outcome: 'past_leave',
       };
     }
 
