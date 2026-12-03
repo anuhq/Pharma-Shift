@@ -57,11 +57,12 @@ export async function updateLeaveRequest(leaveId, values) {
   return data;
 }
 
-// REVIEW - Manager approves or rejects a Pending request.
+// REVIEW - Manager reviews or corrects a leave decision.
 export async function reviewLeaveRequest(
   leaveId,
   decision,
-  reviewNote = ''
+  reviewNote = '',
+  expectedStatus = 'Pending'
 ) {
   const response = await fetch(
     `${API_BASE_URL}/api/leave/${encodeURIComponent(leaveId)}/review`,
@@ -74,6 +75,7 @@ export async function reviewLeaveRequest(
       body: JSON.stringify({
         decision,
         review_note: reviewNote,
+        expected_status: expectedStatus,
       }),
     }
   );

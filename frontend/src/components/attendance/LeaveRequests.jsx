@@ -170,14 +170,19 @@ function LeaveRequests({ headerActionContainer }) {
     Number(selectedRequest?.employee_id) ===
       Number(user?.employeeId);
 
-  // Manager reviews another employee's Pending request.
+  // Manager reviews or corrects another employee's leave decision.
   const canReviewSelected =
     user?.roleName === 'Owner/Manager' &&
-    selectedRequest?.status === 'Pending' &&
+    Boolean(selectedRequest) &&
+    ['Pending', 'Approved', 'Rejected'].includes(
+      selectedRequest?.status
+    ) &&
     Number(selectedRequest.employee_id) !==
       Number(user?.employeeId);
 
   function updateFilter(event) {
+    if (reviewingRef.current) return;
+
     const { name, value } = event.target;
 
     setFilters((current) => ({
@@ -377,10 +382,16 @@ function LeaveRequests({ headerActionContainer }) {
     }
   }
 
-  // REVIEW - Manager approves or rejects Pending leave.
+  // REVIEW - Manager reviews or corrects a leave decision.
   async function handleReview({ decision, review_note }) {
     if (
+      user?.roleName !== 'Owner/Manager' ||
       !reviewingRequest ||
+      !['Pending', 'Approved', 'Rejected'].includes(
+        reviewingRequest.status
+      ) ||
+      Number(reviewingRequest.employee_id) ===
+        Number(user?.employeeId) ||
       reviewingRef.current ||
       deletingRef.current
     ) {
@@ -396,7 +407,8 @@ function LeaveRequests({ headerActionContainer }) {
       const result = await reviewLeaveRequest(
         reviewingRequest.leave_request_id,
         decision,
-        review_note
+        review_note,
+        reviewingRequest.status
       );
 
       if (!result.request?.leave_request_id) {
@@ -419,9 +431,12 @@ function LeaveRequests({ headerActionContainer }) {
       setReviewingRequest(null);
 
       setMessage(
-        decision === 'Approved'
-          ? 'Leave request approved successfully.'
-          : 'Leave request rejected successfully.'
+        result.message ||
+          (reviewingRequest.status !== 'Pending'
+            ? 'Leave decision updated successfully.'
+            : decision === 'Approved'
+              ? 'Leave request approved successfully.'
+              : 'Leave request rejected successfully.')
       );
     } catch (error) {
       setReviewError(
@@ -470,7 +485,7 @@ function LeaveRequests({ headerActionContainer }) {
               type="button"
               className="btn btn-sm btn-outline-danger"
               onClick={reloadRequests}
-              disabled={loading}
+              disabled={loading || reviewSubmitting}
             >
               Try again
             </button>
@@ -524,6 +539,7 @@ function LeaveRequests({ headerActionContainer }) {
               placeholder="Employee name, ID or request ID"
               value={filters.search}
               onChange={updateFilter}
+              disabled={reviewSubmitting}
             />
           </div>
 
@@ -541,6 +557,7 @@ function LeaveRequests({ headerActionContainer }) {
               className="form-select"
               value={filters.type}
               onChange={updateFilter}
+              disabled={reviewSubmitting}
             >
               <option value="">All leave types</option>
 
@@ -566,6 +583,7 @@ function LeaveRequests({ headerActionContainer }) {
               className="form-select"
               value={filters.status}
               onChange={updateFilter}
+              disabled={reviewSubmitting}
             >
               <option value="">All statuses</option>
 
@@ -592,6 +610,7 @@ function LeaveRequests({ headerActionContainer }) {
               className="form-control"
               value={filters.from}
               onChange={updateFilter}
+              disabled={reviewSubmitting}
             />
           </div>
 
@@ -612,6 +631,7 @@ function LeaveRequests({ headerActionContainer }) {
               }`}
               value={filters.to}
               onChange={updateFilter}
+              disabled={reviewSubmitting}
             />
           </div>
 
@@ -619,7 +639,10 @@ function LeaveRequests({ headerActionContainer }) {
             <button
               type="button"
               className="btn btn-outline-secondary w-100"
+              disabled={reviewSubmitting}
               onClick={() => {
+                if (reviewingRef.current) return;
+
                 setFilters(emptyFilters);
                 setSelectedId(null);
                 setActionError('');
@@ -803,7 +826,7 @@ function LeaveRequests({ headerActionContainer }) {
               </span>
             </p>
 
-            {/* Manager-only Review button */}
+            {/* Manager-only review or correction button */}
             {canReviewSelected &&
               !formOpen &&
               !reviewingRequest && (
@@ -817,7 +840,9 @@ function LeaveRequests({ headerActionContainer }) {
                     setReviewingRequest(selectedRequest);
                   }}
                 >
-                  Review Request
+                  {selectedRequest.status === 'Pending'
+                    ? 'Review Request'
+                    : 'Edit Decision'}
                 </button>
               )}
 
@@ -885,13 +910,14 @@ function LeaveRequests({ headerActionContainer }) {
                 </p>
               )}
 
-            {['Approved', 'Rejected'].includes(
-              selectedRequest.status
-            ) && (
-              <p className="text-secondary small mb-0">
-                This request has already been reviewed.
-              </p>
-            )}
+            {!canReviewSelected &&
+              ['Approved', 'Rejected'].includes(
+                selectedRequest.status
+              ) && (
+                <p className="text-secondary small mb-0">
+                  This request has already been reviewed.
+                </p>
+              )}
           </section>
         )}
       </div>
