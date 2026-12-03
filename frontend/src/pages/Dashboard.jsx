@@ -11,6 +11,8 @@ const modules = [
     icon: 'employees',
     iconColor: '#2563eb',
     iconBackground: '#e8f1ff',
+    cardBorder: '#cbdcf5',
+    linkColor: '#1d4ed8',
   },
   {
     title: 'Attendance, Leave & Overtime',
@@ -20,6 +22,8 @@ const modules = [
     icon: 'attendance',
     iconColor: '#0d9488',
     iconBackground: '#e5f7f2',
+    cardBorder: '#bfe3d9',
+    linkColor: '#0f766e',
   },
   {
     title: 'Daily Task & Shift Handover',
@@ -29,6 +33,8 @@ const modules = [
     icon: 'tasks',
     iconColor: '#d97706',
     iconBackground: '#fff2d8',
+    cardBorder: '#efdfb7',
+    linkColor: '#92400e',
   },
   {
     title: 'Staff Incident & Corrective Action',
@@ -38,6 +44,8 @@ const modules = [
     icon: 'incidents',
     iconColor: '#dc2626',
     iconBackground: '#fde8e8',
+    cardBorder: '#efced2',
+    linkColor: '#b91c1c',
   },
 ];
 
@@ -96,9 +104,40 @@ function ModuleIcon({ type }) {
   );
 }
 
+function ArrowIcon({ diagonal = false }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {diagonal ? (
+        <>
+          <path d="M7 17 17 7" />
+          <path d="M7 7h10v10" />
+        </>
+      ) : (
+        <>
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function Dashboard() {
   const { user } = useAuth();
-  const employeeName = user?.fullName || user?.username || 'Team Member';
+
+  const employeeName =
+    user?.fullName || user?.username || 'Team Member';
 
   return (
     <div>
@@ -111,44 +150,50 @@ function Dashboard() {
         </p>
       </div>
 
-      <div className="row g-4">
+      <div className="dashboard-module-grid">
         {modules.map((module) => (
           <div
-            className="col-12 col-md-6"
+            className="dashboard-module-item"
             key={module.path}
           >
-            <div className="card h-100 border-0 shadow-sm rounded-3">
-              <div className="card-body p-4 d-flex flex-column">
-                <div
-                  className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                  style={{
-                    width: '56px',
-                    height: '56px',
-                    backgroundColor: module.iconBackground,
-                    color: module.iconColor,
-                  }}
-                >
+            <Link
+              to={module.path}
+              className="dashboard-module-card"
+              style={{
+                '--module-color': module.iconColor,
+                '--module-background': module.iconBackground,
+                '--module-border': module.cardBorder,
+                '--module-link-color': module.linkColor,
+              }}
+            >
+              <div className="dashboard-module-top">
+                <div className="dashboard-module-icon">
                   <ModuleIcon type={module.icon} />
                 </div>
 
-                <h3 className="h5 fw-semibold mb-2">
+                <span className="dashboard-module-corner-arrow">
+                  <ArrowIcon diagonal />
+                </span>
+              </div>
+
+              <div className="dashboard-module-content">
+                <h3 className="dashboard-module-title">
                   {module.title}
                 </h3>
 
-                <p className="text-secondary mb-4">
+                <p className="dashboard-module-description">
                   {module.description}
                 </p>
-
-                <div className="mt-auto">
-                  <Link
-                    to={module.path}
-                    className="btn btn-outline-primary"
-                  >
-                    {module.buttonText}
-                  </Link>
-                </div>
               </div>
-            </div>
+
+              <div className="dashboard-module-footer">
+                <span>{module.buttonText}</span>
+
+                <span className="dashboard-module-arrow">
+                  <ArrowIcon />
+                </span>
+              </div>
+            </Link>
           </div>
         ))}
       </div>
